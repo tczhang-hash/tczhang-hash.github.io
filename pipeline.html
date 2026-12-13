@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Engineering notes by Tiancheng Zhang on multipart transfers, stereo video timing and delivery integrity. Recalculate the results and verify a real file in your browser.">
+<title>From capture to delivery · Tiancheng Zhang</title>
+<style>
+:root{--ink:#132f32;--mid:#36585b;--slate:#476267;--paper:#f9f8f2;--pale:#e3ede6;--accent:#a73518;--line:#becbc4;--mint:#abebc2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:1090px;padding:0 clamp(18px,5vw,62px);margin:auto}p,h1,h2,h3{margin:0}h1,h2{font:normal clamp(34px,5vw,57px)/1.05 Georgia,serif;letter-spacing:-.04em;text-wrap:balance}h1{font-size:clamp(51px,8vw,92px);max-width:14ch}h3{font-size:18px}
+a{color:inherit;text-underline-offset:4px}a:hover{color:var(--accent)}
+button,input{font:inherit;cursor:pointer}button{background:var(--mint);color:var(--ink);border:0;font-size:16px;font-weight:650;padding:13px 19px;border-radius:4px}button:hover{background:#cef5d8}button:disabled{cursor:wait;opacity:.75}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ef803e;outline-offset:4px}input[type=range]{accent-color:var(--accent);width:100%;margin:8px 0;height:30px}
+nav,footer,.flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}nav,footer{padding:22px 0;font-size:15px}nav{border-bottom:1px solid var(--line)}nav a:first-child{font:700 21px Georgia;letter-spacing:-.05em;text-decoration:none}nav a i{color:var(--accent)}
+header{padding:clamp(32px,6vw,68px) 0 34px}header .lede{font-size:clamp(18px,1.9vw,21px);max-width:71ch;margin:22px 0}header .flex{justify-content:flex-start;gap:12px 24px;font-weight:600;font-size:15px}
+.kicker,.key{font:600 12px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.085em;text-transform:uppercase}.kicker{margin-bottom:14px;color:var(--accent)}
+.note,small{font-size:14px;line-height:1.5;color:var(--slate)}.note{max-width:85ch}header .note{margin-top:24px}
+section{border-top:1px solid var(--line);padding:44px 0;scroll-margin:12px}section .intro{margin:18px 0 24px;max-width:77ch}.split{display:grid;grid-template-columns:1.17fr 1fr;gap:36px;align-items:start}.split>*{min-width:0}
+.panel{background:var(--pale);padding:clamp(16px,3vw,29px);border-radius:6px}.big{font:normal clamp(41px,5vw,64px)/1.12 Georgia;letter-spacing:-.04em}p+p{margin-top:14px}.desc{margin-top:8px}.bar{background:#cbdcd3;height:13px;border-radius:2px;margin-top:5px}.bar i{display:block;height:100%;background:var(--mid);border-radius:2px}.bar.fast i{background:#00765a}.bars{font-size:15px;font-variant-numeric:tabular-nums;margin-top:20px}.bars .flex{margin-top:14px}
+details{margin-top:20px;font-size:15px}summary{cursor:pointer;font-weight:650;text-decoration:underline;text-underline-offset:4px}table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.35}th,td{padding:10px 5px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}tfoot{font-weight:700}caption{text-align:left;margin:12px 0 4px;color:var(--slate);font-size:14px}
+#clock{margin-top:22px;border-left:4px solid var(--accent);padding-left:14px}.track{position:relative;margin:24px 0 6px;display:flex;align-items:center;font-size:15px;font-weight:600}.track span{width:50%;padding:9px;background:#fefcf3;border-right:1px solid var(--ink)}.track span+span{background:#badcc9;border:0;text-align:right}.track b{position:absolute;left:40%;width:3px;height:58px;top:-7px;background:var(--accent);transform:translateX(-1px)}
+#position{font-variant-numeric:tabular-nums}.dual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.dual strong{display:block;font-size:23px;font-weight:650}output{display:block}
+#delivery{background:var(--ink);border:none;margin:0 -12px;padding:clamp(20px,4vw,44px);color:var(--paper);border-radius:6px}#delivery .kicker,#delivery a,#delivery .key{color:var(--mint)}#delivery .note,#delivery small{color:#cfdfda}#delivery .split{grid-template-columns:1fr 1fr;gap:32px}#delivery a:hover{color:white}#delivery p{margin-bottom:16px}
+.range{padding:10px 0;border-bottom:1px solid #486166;font:14px/1.55 ui-monospace,Menlo,monospace}.range b{color:var(--mint);font-size:14px}.range span{display:block;overflow-wrap:anywhere;color:#d4e5dd;font-size:12px}.range .fail{color:#ffc197}
+#result{margin-top:14px;font-size:15px}#proof{padding-bottom:24px}.code{font:14px/1.6 ui-monospace,Menlo,monospace;display:block;overflow-wrap:anywhere;padding:14px 16px;background:var(--pale);border-radius:4px;margin:17px 0}footer{border-top:1px solid var(--line);margin-top:15px;padding-bottom:48px}
+@media(max-width:740px){.split,#delivery .split{grid-template-columns:1fr;gap:22px}.key,.kicker{font-size:11px}section{padding:32px 0}#delivery{margin:0}table{font-size:13px}nav{font-size:14px}.big{font-size:45px}.dual strong{font-size:20px}body{font-size:16px}.range{font-size:13px}.flex{gap:8px 16px}header .flex{gap:10px 18px}}
+</style></head>
+<body>
+<main>
+<nav aria-label="Portfolio"><a href="./">T<i>/</i>Z</a><div class="flex"><a href="./">All work</a><a href="https://github.com/tczhang-hash/tczhang-hash.github.io/blob/main/release_checks.py">Python checks ↗</a></div></nav>
+<header>
+<p class="kicker">Tiancheng Zhang · Engineering at Galasail Labs</p>
+<h1>From capture<br>to delivery</h1>
+<p class="lede">I lead the data platform behind Cortix AI. My team’s work spans collection, processing, annotation and delivery. Here are three checks I use to judge whether an upload, a label and a download can be trusted.</p>
+<div class="flex"><a href="#upload">01 &nbsp;Upload timing</a><a href="#sync">02 &nbsp;Frame alignment</a><a href="#delivery">03 &nbsp;Live download test ↓</a></div>
+<p class="note">The <a href="https://getcortix.ai/product">public product overview</a> describes the capture hardware. The engineering measurements here are my account of internal tests. You can check the arithmetic and run an independent test on this site. Original recordings and internal logs remain private.</p>
+</header>
+<section id="upload">
+<div class="kicker">01 / Ingestion · Controlled benchmark</div>
+<h2>Can a large file use more than one connection?</h2>
+<p class="intro">I compared two versions of a multipart uploader using the same six-part file. The original transferred one part at a time. The update kept four parts in flight together. Each of the four runs passed the transfer check.</p>
+<div class="split">
+<div class="panel">
+<div class="key">Mean elapsed time saved</div>
+<div class="big" id="saved">42.3%</div>
+<div class="bars">
+<div class="flex"><span>Original</span><strong id="base">3.516 s</strong></div><div class="bar"><i style="width:100%"></i></div>
+<div class="flex"><span>Updated</span><strong id="changed">2.028 s</strong></div><div class="bar fast"><i id="shorter" style="width:57.7%"></i></div>
+</div>
+</div>
+<div>
+<h3>What the comparison measures</h3>
+<p class="desc">Chrome sent 167,772,179 synthetic bytes to a local HTTP/1.1 receiver. Each connection was paced independently at 20 ms per MiB. The runs alternated in A–B–B–A order.</p>
+<p class="note">Two runs per version demonstrate the effect under those conditions. On a saturated uplink, additional connections may share the same bandwidth. This test cannot predict the speedup for a customer.</p>
+</div>
+</div>
+<details><summary>Inspect all four measurements</summary>
+<table><caption>Time from start to completion, in run order</caption><thead><tr><th>Run</th><th>Version</th><th>Overlapping parts</th><th>Time (ms)</th></tr></thead><tbody id="runs">
+<tr><td>1</td><td>A</td><td>1</td><td>3514.75</td></tr>
+<tr><td>2</td><td>B</td><td>4</td><td>2031.36</td></tr>
+<tr><td>3</td><td>B</td><td>4</td><td>2024.71</td></tr>
+<tr><td>4</td><td>A</td><td>1</td><td>3516.56</td></tr>
+</tbody></table>
+<p class="note desc">Savings = 1 − mean(B) / mean(A). Times are averaged before rounding.</p></details>
+</section>
+<section id="sync">
+<div class="kicker">02 / Annotation · Release audit</div>
+<h2>Which action belongs to this frame?</h2>
+<p class="intro">In one release we checked 20 stereo recordings across 40 camera streams. Each camera had its own frame times. Both views shared a sequence of actions. A frame just outside the shared interval had to stay unlabeled.</p>
+<div class="split">
+<div><div class="big">165,420</div><div class="key">Frame records across both views</div>
+<p class="desc">At the recorded clock precision, 165,325 rows carried an action and 95 correctly stayed blank. The replay found zero timing mismatches under the declared rule. This checks timing, not the accuracy of a hand pose or the meaning of an action.</p>
+<p id="clock">Rounding both timestamps independently to microseconds would change the action assigned to <strong>97 boundary frames</strong>. Keeping the camera clock through the comparison preserves their original assignment.</p></div>
+<div class="panel">
+<div class="key">Try a synthetic boundary</div>
+<h3 class="desc">The next action begins at 1,000,400 ns.</h3>
+<div class="track" aria-hidden="true"><span>Action A</span><span>Action B</span><b id="marker"></b></div>
+<label for="frame">Move the frame · <strong id="position">1,000,200 ns</strong></label>
+<input id="frame" type="range" min="999400" max="1001400" step="10" value="1000200">
+<div class="dual"><div>Exact clock<strong id="exact">Action A</strong></div><div>Rounded clock<strong id="rounded">Action B</strong></div></div>
+<output class="note desc" id="explain" for="frame">The rounded frame lands on the transition. The new action starts at that instant.</output>
+</div></div>
+<details><summary>Reconcile the 40 streams</summary>
+<table><caption>Camera streams grouped by the number of rows outside the shared interval</caption>
+<thead><tr><th>Blank rows<br>per stream</th><th>Streams</th><th>Frame rows</th><th>Action rows</th><th>Blank rows</th></tr></thead><tbody id="streams">
+<tr><td>0</td><td>9</td><td>32,370</td><td>32,370</td><td>0</td></tr>
+<tr><td>1</td><td>25</td><td>89,700</td><td>89,675</td><td>25</td></tr>
+<tr><td>2</td><td>2</td><td>6,720</td><td>6,716</td><td>4</td></tr>
+<tr><td>3</td><td>2</td><td>20,280</td><td>20,274</td><td>6</td></tr>
+<tr><td>30</td><td>2</td><td>16,350</td><td>16,290</td><td>60</td></tr>
+</tbody><tfoot><tr><td>Total</td><td>40</td><td>165,420</td><td>165,325</td><td>95</td></tr></tfoot></table>
+<p class="note desc" id="framecheck">Each row represents one camera at one timestamp. Two simultaneous views count twice here.</p>
+</details>
+</section>
+<section id="delivery">
+<p class="kicker">03 / Delivery · Live HTTP test</p>
+<h2>Did the download return the right bytes?</h2>
+<p class="intro">A successful response can still contain the wrong part of a file. For one release, our checks covered 180 byte ranges across 88 assets. Desktop and mobile tests each played 16 previews and clicked 14 attachments.</p>
+<div class="split"><div>
+<h3>Run the same kind of check here</h3>
+<p class="desc">Your browser will request three 256-byte slices of the <a href="benchmark.js">public retrieval fixture</a> on this site. Each response must match its requested range, length and saved SHA-256 digest.</p>
+<button id="run" type="button">Verify three ranges →</button>
+<output id="result" aria-live="polite">Ready to run. No account or upload required.</output>
+<noscript>Enable JavaScript or use the Python check below.</noscript>
+</div>
+<div id="receipts"><div class="key">Range results · 23,096-byte file</div>
+<div class="range" id="range0">Start · 0–255</div><div class="range" id="range1">Middle · 11,420–11,675</div><div class="range" id="range2">End · 22,840–23,095</div>
+<p class="note desc">This live test samples a public file. It cannot certify the original private delivery or the bytes between the three slices.</p></div></div>
+</section>
+<section id="proof"><div class="kicker">Independent verification</div><h2>Check the numbers locally</h2>
+<p class="intro"><a href="https://github.com/tczhang-hash/tczhang-hash.github.io/blob/main/release_checks.py">Read the Python source</a> or <a href="release_checks.py" download>download the checker</a>. It recalculates the timing and frame totals and tests damaged responses offline. Add the optional flag to make three live requests to this site.</p>
+<code class="code">python3 release_checks.py<br>python3 release_checks.py --live</code>
+<p class="note">The checker uses only the Python standard library. All public examples are independent of the production implementation.</p></section>
+<footer><a href="./">← Tiancheng Zhang</a><a href="https://github.com/tczhang-hash">GitHub ↗</a><a href="checkpoint.html">Next · Restarting an export →</a></footer>
+</main>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const pretty = n => n.toLocaleString("en-US");
+const readTable = id => Array.from(get(id).rows, row => Array.from(row.cells, cell => cell.textContent.trim().replaceAll(",", "")));
+const runs = readTable("runs");
+const mean = version => {
+  const rows = runs.filter(row => row[1] === version);
+  return rows.reduce((t,row) => t + Number(row[3]), 0) / rows.length;
+};
+const base = mean("A"), update = mean("B");
+get("base").textContent = (base/1000).toFixed(3)+" s";
+get("changed").textContent = (update/1000).toFixed(3)+" s";
+get("saved").textContent = (100*(1-update/base)).toFixed(1)+"%";
+get("shorter").style.width = (100*update/base)+"%";
+
+const totals = [0,0,0,0];
+let balanced = true;
+for (const row of readTable("streams")){
+  const [each,count,frames,actions,blank] = row.map(Number);
+  if (each*count!==blank || actions+blank!==frames) balanced=false;
+  [count,frames,actions,blank].forEach((n,i)=>totals[i]+=n);
+}
+get("framecheck").textContent = balanced && totals.join()==="40,165420,165325,95"
+ ? "All five groups reconcile. Each camera has its own frame records, so simultaneous views count twice."
+ : "The table does not reconcile. Please check the Python source.";
+const frame=get("frame");
+function moveFrame() {
+  const t=Number(frame.value), boundary=1000400;
+  const exact=t<boundary?"A":"B", rounded=Math.round(t/1000)<Math.round(boundary/1000)?"A":"B";
+  get("marker").style.left=(100*(t-Number(frame.min))/(Number(frame.max)-Number(frame.min)))+"%";
+  get("position").textContent=pretty(t)+" ns";
+  get("exact").textContent="Action "+exact;
+  get("rounded").textContent="Action "+rounded;
+  get("explain").textContent=exact===rounded
+   ? "Both methods agree here. Try 1,000,200 ns to see a difference."
+   : "Rounding puts both times at 1,000 μs. A tie goes to the new action, even though this frame arrived "+(boundary-t)+" ns earlier.";
+}
+frame.addEventListener("input",moveFrame);
+moveFrame();
+
+const checks=[
+  [0,"28a2024ca9758996ea1cddf0688808ec4c3c5a307893db357572e0206c3f0830"],
+  [11420,"4b565110b51769eaa0874cab2f595bfbc37cd71f79b7deb59860065ba65084e4"],
+  [22840,"bc90833682959df87e1fb21c03cf9e96b4d784d3a4df640a420ba517070b153a"]
+];
+async function verifyRange(start, expected, i) {
+  const target=get("range"+i), interval=start+"-"+(start+255);
+  const header="bytes "+interval+"/23096";
+  const control=new AbortController(), timer=setTimeout(()=>control.abort(),12000);
+  target.textContent=interval+" · Checking…";
+  try {
+    const r=await fetch("benchmark.js",{headers:{Range:"bytes="+interval},redirect:"error",cache:"no-store",credentials:"omit",signal:control.signal});
+    if (r.status!==206) throw Error("HTTP "+r.status+" instead of 206");
+    if (r.headers.get("Content-Range")!==header) throw Error("Unexpected Content-Range");
+    const bytes=await r.arrayBuffer();
+    if(bytes.byteLength!==256) throw Error("Unexpected length");
+    const digest=await crypto.subtle.digest("SHA-256",bytes);
+    const hex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+    if(hex!==expected) throw Error("Digest mismatch");
+    const label=document.createElement("b"), hash=document.createElement("span");
+    label.textContent="206 ✓  "+interval+" · 256 bytes";
+    hash.textContent="SHA-256 "+hex;
+    target.replaceChildren(label,hash);
+    return true;
+  } catch (e) {
+    const status=document.createElement("b");
+    status.className="fail";
+    status.textContent=interval+" · "+(e.name==="AbortError"?"Timed out":e.message);
+    target.replaceChildren(status);
+    return false;
+  } finally {clearTimeout(timer)}
+}
+get("run").addEventListener("click",async()=>{
+  const button=get("run"), result=get("result");
+  button.disabled=true;
+  result.textContent="Checking ranges against the published file…";
+  try {
+    const ok=(await Promise.all(checks.map(([start,digest],i)=>verifyRange(start,digest,i)))).filter(Boolean).length;
+    result.textContent=ok===3
+      ?"3 of 3 verified. All three ranges and their SHA-256 digests match."
+      :ok+" of 3 verified. Check the response details or try the Python command below.";
+  } finally {button.disabled=false;button.textContent="Run again ↻";}
+});
+</script>
+</body>
+</html>

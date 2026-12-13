@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiancheng Zhang · Data systems and retrieval</title>
-<meta name="description" content="Explore a SQLite recovery simulation, a six-language retrieval benchmark and two interactive data stories by Tiancheng Zhang.">
+<meta name="description" content="Follow a robotics data release from ingestion through frame alignment and delivery. Verify a live file, replay an export failure and explore multilingual retrieval.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f7f1;color:#152e30;font:17px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}main{max-width:1160px;margin:auto;padding:0 clamp(18px,5vw,64px)}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:5px}a:hover{color:#b4391e}a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ca4b2c;outline-offset:4px}
@@ -31,12 +31,18 @@ summary::-webkit-details-marker{display:none}summary:after{content:'+';margin-le
 .jump{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;margin-top:20px;font-size:15px;font-weight:600}.jump a{white-space:nowrap}.jump a:first-child{color:#a83719}.jump a:hover{color:#8c2d14}
 #compare{border-left:3px solid #98e5ba;padding:0 0 0 13px;font-weight:500;margin:21px 0 9px}#why{margin-top:7px;color:#cfdfda}#query,summary bdi{overflow-wrap:anywhere}summary bdi{min-width:0}
 @media(max-width:500px){header{padding:30px 0 28px}.jump{gap:12px 18px}header h1 br{display:none}header h1 span:before{content:" "}header h1{font-size:clamp(34px,10vw,48px)}nav a{margin-left:6px}.row{align-items:start}.grid{margin:20px 0}.mark{font-size:18px}select{width:100%;min-width:0}}
+.release{display:grid;grid-template-columns:1.5fr 1fr;gap:36px;align-items:center;color:#112e32;text-decoration:none;border:1px solid #bdcdc4;background:#e7efe7;border-radius:6px;margin:0 0 32px;padding:clamp(19px,4vw,44px)}.release h2{font-size:clamp(32px,4.5vw,55px);margin-bottom:14px}.release p{font-size:16px;max-width:52ch}.receipt{display:grid;gap:4px;border-left:1px solid #9eb8b0;padding-left:clamp(16px,4vw,44px)}.receipt span{font:600 12px/1.6 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.07em}.receipt strong{font:normal clamp(48px,6vw,70px)/1.12 Georgia;letter-spacing:-.05em}.receipt b{margin-top:16px;color:#98351b;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.release{grid-template-columns:1fr;gap:18px}.receipt{border-left:none;border-top:1px solid #afc3b8;padding:16px 0 0}}.jump a{white-space:normal}
 </style></head>
 <body><main>
 <nav><span class="mark">T<i>/</i>Z</span><span><a href="#work">Projects</a><a href="https://github.com/tczhang-hash">GitHub ↗</a><a href="https://www.linkedin.com/in/tiancheng-zhang-8b0004290/">LinkedIn ↗</a></span></nav>
 <header><div><p class="cap">Head of Engineering · Galasail Labs</p><h1>Tiancheng<br><span>Zhang</span></h1></div>
-<div><p>I lead engineering for the full data pipeline at Galasail Labs, from collection and processing through annotation and delivery to customers. I built our data governance and marketing platforms from scratch and designed our AWS storage and annotation workflows.</p>
-<div class="jump"><a href="checkpoint.html">Simulate a failed export →</a><a href="#retrieval">Explore search rankings ↓</a></div></div></header>
+<div><p>I lead data engineering for Cortix AI at Galasail Labs, from collection and processing to annotation and customer delivery. I built our data governance and marketing platforms from scratch and designed our AWS storage and annotation workflows.</p>
+<div class="jump"><a href="pipeline.html">Inspect a production release →</a><a href="checkpoint.html">Simulate a failed export →</a><a href="#retrieval">Explore search rankings ↓</a></div></div></header>
+<a class="release" href="pipeline.html">
+<div><div class="cap">Field notes / Multimodal data</div><h2>Which action belongs to this frame?</h2><p>Rounding timestamps could change 97 labels in one release. Move a frame across a boundary, inspect the audit and run a live file check.</p></div>
+<div class="receipt"><span>40 camera streams</span><strong>165,420</strong><span>Frame records checked</span><b>Open engineering notes →</b></div>
+</a>
 <section id="retrieval" aria-label="Search comparison">
 <div class="meta"><span>01 / Search evaluation</span><span>18 queries · 6 languages</span></div>
 <h2>When does fusion lose the answer?</h2>
@@ -53,7 +59,7 @@ summary::-webkit-details-marker{display:none}summary:after{content:'+';margin-le
 <article class="story"><div><div class="cap">02 / Python · SQLite · GraphQL</div><h3>Restarting a broken export</h3></div><div><p>The export claimed it was complete. One product was missing. Recreate the failure at three different points, then see why committing a page and its cursor together changes what survives a restart.</p><div class="jump"><a href="checkpoint.html">Try the simulation →</a><a href="https://github.com/tczhang-hash/resumable-graphql-export">Read the tests ↗</a></div></div></article>
 <article class="story"><div><div class="cap">03 / Interactive data · San Francisco</div><h3>The 311 clock</h3></div><div><p>San Francisco closed 391 of 1,043 mattress reports within an hour. What happened to the other 652? Follow the same reports at three cutoffs, then compare them with furniture requests.</p><a href="311.html">Change the time window →</a></div></article>
 <article class="story"><div><div class="cap">04 / Animated data · South Australia</div><h3>Power below zero</h3></div><div><p>In November 2026, wholesale electricity prices went negative in 693 midday intervals and 127 early evening intervals. Both windows cover exactly 1,080 observations.</p><a href="prices.html">Play the ten-second graphic →</a></div></article>
-</section><footer><span>Tiancheng Zhang · Independent projects</span><a href="https://github.com/tczhang-hash/tczhang-hash.github.io">View site source ↗</a></footer>
+</section><footer><span>Tiancheng Zhang · Engineering portfolio</span><a href="https://github.com/tczhang-hash/tczhang-hash.github.io">View site source ↗</a></footer>
 </main>
 <script src="benchmark.js"></script>
 <script>
