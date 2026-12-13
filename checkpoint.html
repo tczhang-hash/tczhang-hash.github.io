@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How did the export lose D? · Tiancheng Zhang</title>
+<meta name="description" content="Interrupt a four-row GraphQL export and see how a SQLite transaction keeps its cursor and rows together. An interactive engineering case by Tiancheng Zhang.">
+<style>
+:root{--ink:#152e30;--muted:#415b5a;--line:#b6c0b9;--paper:#f8f7f1;--rust:#a83719;--night:#112e32;--mint:#adf0c8;--fog:#c2dbd6;--alert:#ffbc91;--rule:#476769;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main{max-width:1160px;margin:auto;padding:0 clamp(18px,5vw,64px)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:var(--rust)}
+:focus-visible{outline:3px solid #c54223;outline-offset:5px}
+nav,footer,.meta,.checks li,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav,footer{padding:22px 0;font-size:15px}
+nav{border-bottom:1px solid var(--line)}
+.brand{text-decoration:none;font-weight:600}
+.mark{font:bold 21px Georgia,serif;letter-spacing:-1px}
+.mark i{color:#c54223}
+h1,h2,p,ul,fieldset,pre{margin:0}
+h1,h2{font:400 clamp(32px,3.7vw,46px)/1.06 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+header,.story{display:grid;grid-template-columns:1.16fr 1fr;gap:clamp(24px,4vw,54px);align-items:end;padding:clamp(32px,4vw,46px) 0 32px}
+h1{font-size:clamp(40px,5vw,62px)}
+header p,.story p{max-width:55ch;text-wrap:pretty}
+.cap,.meta,legend,thead,code,pre,.checks strong{font:600 12px/1.45 var(--mono)}
+.cap,.meta,legend,thead,.checks strong{text-transform:uppercase;letter-spacing:.07em}
+.cap{color:var(--rust);margin-bottom:14px}
+code{font-size:.9em;overflow-wrap:anywhere}
+.lab{background:var(--night);color:var(--paper);border-radius:6px;padding:clamp(20px,3.1vw,36px)}
+.meta{color:var(--fog);margin-bottom:22px}
+fieldset,legend{padding:0;border:0;min-width:0}
+legend{color:var(--fog);margin-bottom:7px}
+.controls{display:grid;grid-template-columns:2fr 3fr;gap:24px}
+.options{display:flex;gap:4px}
+label{flex:1;display:flex;position:relative;cursor:pointer}
+label input,.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+label span{width:100%;border:1px solid #779492;border-radius:4px;min-height:46px;padding:7px 6px;text-align:center;display:grid;place-items:center;font-size:15px;font-weight:600;line-height:1.25}
+label:hover span{background:#24474b}
+input:checked+span{background:var(--mint);border-color:var(--mint);color:var(--night)}
+input:focus-visible+span{outline:3px solid var(--alert);outline-offset:2px}
+.outcome{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,54px);margin:22px 0 16px}
+table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}
+thead{color:var(--fog)}
+th,td{padding:10px 2px;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-size:15px;font-weight:500}
+tbody td{font:15px var(--mono)}
+.ids{display:flex;justify-content:center;gap:4px}
+.ids span{display:grid;place-items:center;width:clamp(22px,2.3vw,30px);height:30px;border-radius:3px;background:var(--mint);color:var(--night);font-weight:700}
+.ids span:nth-child(3){margin-left:5px}
+.ids .empty{border:1px dashed #82a29e;background:none;color:var(--fog)}
+.ids .lost{background:repeating-linear-gradient(135deg,transparent 0 4px,#67463e 4px 6px);border:1px solid var(--alert);color:var(--alert)}
+[data-fail] strong,[data-fail] .count,[data-fail] h2,.bad{color:var(--alert)}
+.key{color:var(--fog);font-size:13px;margin-top:9px}
+.count{font:normal clamp(48px,5.3vw,70px)/1.05 Georgia,serif;letter-spacing:-.045em;color:var(--mint)}
+.count span{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--fog);margin-left:12px}
+.result h2{font-size:clamp(27px,2.5vw,34px);margin:8px 0 10px}
+.result p:last-child{font-size:16px;color:#deebe6}
+.checks{display:flex;gap:12px 26px;flex-wrap:wrap;list-style:none;padding:18px 0 0;border-top:1px solid var(--rule);justify-content:space-between}
+.checks li{justify-content:flex-start;font-size:14px;gap:8px}
+.checks strong{color:var(--mint)}
+.checks strong.bad{color:var(--alert)}
+.note{color:var(--muted);font-size:14px;margin:14px 0 0}
+.story{align-items:start;border-bottom:1px solid var(--line);padding:38px 0}
+.story p+p,.story h2+p,.story pre+p{margin-top:15px}
+.story a{font-weight:600}
+pre{background:#e6ece4;border-left:3px solid #3f685b;padding:16px;font:14px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+footer{padding-bottom:46px}
+@media(max-width:940px){
+  .controls{gap:12px}.outcome{grid-template-columns:1.6fr 1fr;gap:20px}
+  .ids{gap:2px}.ids span{width:21px}.ids span:nth-child(3){margin-left:3px}
+  label span,tbody th,tbody td{font-size:14px}thead{font-size:11px}
+}
+@media(max-width:780px){
+  header,.story,.controls,.outcome{grid-template-columns:1fr}
+  header,.story{gap:18px;padding:28px 0}
+  .lab{margin:0 -6px}.meta{margin-bottom:18px;gap:6px}
+  .outcome{margin:22px 0 18px}
+  .result{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 20px}
+  .result p:last-child{grid-column:1/-1}
+  .result h2{margin:0}
+  .count span{display:block;margin:5px 0 0}
+  .checks{display:grid;gap:5px}.checks li{flex-wrap:nowrap;align-items:baseline}
+  .ids span{width:clamp(18px,5vw,28px);height:26px}
+  input:focus-visible+span{outline-offset:1px}
+}
+@media(max-width:480px){
+  nav,footer{font-size:14px}.brand{gap:8px}.meta,legend,.cap{font-size:11px}
+  .lab{padding:20px 14px}thead{letter-spacing:0;font-size:10px}
+  label span{font-size:14px;padding:6px 4px}
+  tbody th,tbody td{font-size:13px}
+  .outcome{margin-top:14px}.result{gap:12px}
+  .count{font-size:40px}.count span{font-size:10px}
+  .result h2{font-size:25px}.result p:last-child{font-size:15px}
+  .checks li{font-size:13px}pre{font-size:13px}
+}
+@media(max-width:360px){
+  .lab{padding:16px 10px}.meta{font-size:10px}
+  .ids span{width:15px;height:23px}.ids span:nth-child(3){margin-left:1px}
+  th,td{padding:8px 1px}tbody th{max-width:60px}thead{font-size:9px}
+}
+@media(forced-colors:active){
+  input:checked+span{outline:2px solid Highlight;outline-offset:-4px}
+  .ids span{border:1px solid CanvasText}.ids .lost{text-decoration:line-through}
+}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Portfolio">
+<a class="brand" href="https://tczhang-hash.github.io/"><span aria-hidden="true" class="mark">T<i>/</i>Z</span>Tiancheng Zhang</a>
+<a href="https://github.com/tczhang-hash/resumable-graphql-export">View source ↗</a>
+</nav>
+<header>
+<div><p class="cap">02 / Python · SQLite · GraphQL</p>
+<h1>How did the export lose D?</h1></div>
+<p>The first page saves A and B. The next holds C and D. Switch to separate commits to see how the export can finish with only three rows.</p>
+</header>
+
+<section class="lab" aria-label="Export recovery simulation">
+<div class="meta"><span>Deterministic simulation</span><span>Page 1 · A B &nbsp; / &nbsp; Page 2 · C D</span></div>
+<noscript>Enable JavaScript to compare runs. With one transaction, a crash after C leaves A and B at cursor c2. The next request restores C and D. With separate commits, the cursor can already be at c4 and D is lost.</noscript>
+<div id="interactive" hidden>
+<div class="controls">
+<fieldset><legend>How to save a page</legend>
+<div class="options">
+<label><input type="radio" name="write" value="atomic" checked><span>One transaction</span></label>
+<label><input type="radio" name="write" value="split"><span>Separate commits</span></label>
+</div></fieldset>
+<fieldset><legend>When to interrupt</legend>
+<div class="options">
+<label><input type="radio" name="fault" value="crash" checked><span>Crash after C</span></label>
+<label><input type="radio" name="fault" value="abort"><span>Reject D</span></label>
+<label><input type="radio" name="fault" value="late"><span>Exit after commit</span></label>
+</div></fieldset>
+</div>
+<div class="outcome">
+<div>
+<table aria-describedby="key">
+<caption class="sr">Durable state on disk at each step</caption>
+<thead><tr><th scope="col">Step</th><th scope="col">Saved IDs</th><th scope="col">Cursor</th><th scope="col">Done</th></tr></thead>
+<tbody id="trace"></tbody>
+</table>
+<p class="key" id="key">A dash means the ID is absent. Each pair is one page.</p>
+</div>
+<div class="result" id="result" role="status" aria-atomic="true">
+<p class="count"><bdi id="count"></bdi><span>IDs after retry</span></p>
+<h2 id="verdict"></h2>
+<p id="reason"></p>
+</div>
+</div>
+<ul class="checks" aria-label="Checks against the fixed four-ID catalog">
+<li><strong id="aligned"></strong>Cursor matches saved IDs</li>
+<li><strong id="complete"></strong>Retry matches a clean run</li>
+<li><strong id="quiet"></strong>Rerun makes zero requests</li>
+</ul>
+</div>
+</section>
+<p class="note">The cursor records where to resume. This simulation uses the repository’s four fixed IDs in memory, with no live GraphQL requests or SQLite process.</p>
+
+<section class="story">
+<div>
+<p class="cap">The fix</p>
+<h2>Save the page and its cursor together.</h2>
+<p>I fetch and validate the page before opening the write transaction. Inside it, I advance the cursor only if it still matches the one used to fetch the page. If another worker got there first, the update affects zero rows and I discard the stale response.</p>
+</div>
+<div>
+<p>On page two, the exporter sets the cursor to <code>c4</code>, marks the job done and inserts C and D. One commit makes all three writes visible. A failure before that commit leaves the previous page intact at <code>c2</code>.</p>
+<p>“Separate commits” models an earlier implementation on a connection explicitly set to autocommit (<code>isolation_level=None</code>). Each statement could persist on its own. The default command-line connection already grouped these writes.</p>
+<p><a href="https://github.com/tczhang-hash/resumable-graphql-export/blob/main/export_products.py">Inspect the Python implementation ↗</a></p>
+</div>
+</section>
+<section class="story">
+<div>
+<p class="cap">Verify it locally</p><h2>Kill a real worker.</h2>
+<p>The offline demo exits a child process immediately after inserting C. It reopens the SQLite file, resumes from <code>c2</code> and compares the final state with an uninterrupted export.</p>
+</div>
+<div>
+<pre aria-label="Shell commands to download and run the example">git clone https://github.com/tczhang-hash/resumable-graphql-export.git
+cd resumable-graphql-export
+python3 demo.py
+python3 -m unittest -v</pre>
+<p class="note">After cloning, both commands run offline using Python’s standard library. The comparison assumes stable source pages. A local transaction cannot freeze changes in a remote catalog.</p>
+<p><a href="https://github.com/tczhang-hash/resumable-graphql-export/blob/main/test_export.py">Read the crash test ↗</a> &nbsp; <a href="https://github.com/tczhang-hash/resumable-graphql-export/blob/main/test_recovery.py">Inspect insert failures ↗</a></p>
+</div>
+</section>
+<footer><a href="https://tczhang-hash.github.io/#work">← Back to projects</a><span>Tiancheng Zhang · Independent projects</span></footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const catalog = ['A', 'B', 'C', 'D'];
+const pages = [
+  { after: null, end: 'c2', ids: ['A', 'B'], done: false },
+  { after: 'c2', end: 'c4', ids: ['C', 'D'], done: true }
+];
+const empty = { ids: [], cursor: null, done: false };
+
+// Snapshots are immutable. Only a commit changes the state a new connection sees.
+function writePage(disk, page, mode, fault) {
+  if (disk.done || disk.cursor !== page.after) return disk;
+  let staged = { ids: disk.ids, cursor: page.end, done: page.done };
+  if (mode === 'split') disk = staged;
+  for (const id of page.ids) {
+    if (fault === 'abort' && id === 'D') return disk;
+    staged = { ...staged, ids: [...new Set([...staged.ids, id])] };
+    if (mode === 'split') disk = staged;
+    if (fault === 'crash' && id === 'C') return disk;
+  }
+  return staged; // An exit after the commit preserves all writes.
+}
+
+function resume(disk, mode = 'atomic') {
+  let requests = 0;
+  while (!disk.done) {
+    const page = pages.find(p => p.after === disk.cursor);
+    if (!page || requests >= pages.length) throw new Error('Invalid fixture cursor');
+    requests++;
+    disk = writePage(disk, page, mode, null);
+  }
+  return { disk, requests };
+}
+
+function same(a, b) {
+  return a.cursor === b.cursor && a.done === b.done &&
+    a.ids.length === b.ids.length && a.ids.every((id, i) => id === b.ids[i]);
+}
+
+function aligned(snapshot) {
+  const end = pages.findIndex(page => page.end === snapshot.cursor);
+  if (end < 0) return same(snapshot, empty);
+  const ids = pages.slice(0, end + 1).flatMap(page => page.ids);
+  return same(snapshot, { ids, cursor: pages[end].end, done: pages[end].done });
+}
+
+function simulate(mode, fault) {
+  const first = writePage(empty, pages[0], mode, null);
+  const reopened = writePage(first, pages[1], mode, fault);
+  const retry = resume(reopened, mode);
+  const rerun = resume(retry.disk, mode);
+  return { first, reopened, retry, rerun, baseline: resume(empty).disk };
+}
+
+function renderRow(name, disk) {
+  const row = byId('trace').insertRow();
+  const title = document.createElement('th');
+  title.scope = 'row';
+  title.textContent = name;
+  row.append(title);
+  const cell = row.insertCell();
+  const ids = document.createElement('div');
+  ids.className = 'ids';
+  ids.setAttribute('aria-hidden', 'true');
+  for (const id of catalog) {
+    const box = document.createElement('span');
+    const saved = disk.ids.includes(id);
+    box.textContent = saved ? id : '–';
+    if (!saved) box.className = disk.done ? 'lost' : 'empty';
+    ids.append(box);
+  }
+  const text = document.createElement('span');
+  text.className = 'sr';
+  text.textContent = disk.ids.join(', ');
+  cell.append(ids, text);
+  row.insertCell().textContent = disk.cursor;
+  const done = row.insertCell();
+  done.textContent = disk.done ? 'Yes' : 'No';
+  if (!aligned(disk)) done.className = 'bad';
+}
+
+function check(id, pass) {
+  byId(id).textContent = pass ? 'Pass' : 'Fail';
+  byId(id).classList.toggle('bad', !pass);
+}
+
+function render() {
+  const mode = document.querySelector('input[name=write]:checked').value;
+  const fault = document.querySelector('input[name=fault]:checked').value;
+  const { first, reopened, retry, rerun, baseline } = simulate(mode, fault);
+  byId('trace').replaceChildren();
+  renderRow('First page', first);
+  renderRow('On reopen', reopened);
+  renderRow('After retry', retry.disk);
+  renderRow('Rerun', rerun.disk);
+  const matches = same(retry.disk, baseline);
+  byId('count').textContent = retry.disk.ids.length + ' / ' + catalog.length;
+  byId('result').toggleAttribute('data-fail', !matches);
+  const incident = fault === 'abort' ? 'SQLite rejects D.' :
+    fault === 'crash' ? 'The worker crashes after inserting C.' : 'The worker exits after saving D.';
+  let verdict, reason;
+  if (!matches) {
+    verdict = 'Done, but D is missing.';
+    reason = 'The cursor and C already reached disk. The retry sees “done” and makes zero requests. Even another rerun skips D.';
+  } else if (retry.requests) {
+    verdict = 'One request recovers C and D.';
+    reason = 'The transaction rolls back C and the cursor update. The retry asks for the page after c2 and saves both rows.';
+  } else {
+    verdict = 'No need to fetch again.';
+    reason = 'All four IDs are on disk at c4. The retry sees “done” and makes zero requests. Both write strategies work at this point.';
+  }
+  byId('verdict').textContent = verdict;
+  byId('reason').textContent = incident + ' ' + reason;
+  check('aligned', [first, reopened, retry.disk, rerun.disk].every(aligned));
+  check('complete', matches);
+  check('quiet', rerun.requests === 0);
+}
+document.querySelectorAll('input[type=radio]').forEach(input => input.addEventListener('change', render));
+render();
+byId('interactive').hidden = false;
+</script>
+</body>
+</html>
