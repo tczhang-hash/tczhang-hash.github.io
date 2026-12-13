@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101e25">
+<title>When power goes below zero · South Australia</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-content:center;background:#101e25;color:#f8f5df;font:15px system-ui,sans-serif}
+main{width:min(100vw,49svh,440px);margin:auto}
+svg{display:block;width:100%;height:auto;background:#f5f3dc}
+svg text{font-family:"Helvetica Neue",Arial,sans-serif}
+.headline{font-family:Georgia,"Times New Roman",serif;font-weight:normal;letter-spacing:-2.3px}
+.num{font-weight:700;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+.tag{font-size:10px;font-weight:700;letter-spacing:1.25px}
+.small{font-size:13px}.body{font-size:15px}
+.controls{display:flex;gap:14px;align-items:center;justify-content:space-between;min-height:39px}
+button,a{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;padding:7px 0;text-align:left;font-size:13px}
+button:focus-visible,a:focus-visible{outline:2px solid #f4d65b;outline-offset:2px}
+a{font-size:13px;text-underline-offset:3px} .buttons{display:flex;gap:14px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-height:500px){main{width:min(100vw,49svh)}}
+</style>
+<main>
+<svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" role="img" aria-labelledby="story-title story-desc">
+  <title id="story-title">When power goes below zero in South Australia</title>
+  <desc id="story-desc">In November 2026, 693 of 1,080 midday five-minute wholesale electricity prices were negative, compared with 127 of 1,080 evening prices. The respective median prices were minus 7.01 and 112.69 Australian dollars per megawatt-hour.</desc>
+  <defs>
+    <pattern id="ruling" width="12" height="10" patternUnits="userSpaceOnUse"><path d="M0 0H12" fill="none" stroke="#e2eac9" stroke-opacity=".17" stroke-width="1"/></pattern>
+    <clipPath id="horizon"><rect x="0" y="92" width="360" height="128"/></clipPath>
+  </defs>
+  <rect width="360" height="640" fill="#f5f3dc"/>
+  <rect width="360" height="220" fill="#1b3439"/>
+  <g clip-path="url(#horizon)" aria-hidden="true">
+    <rect y="87" width="360" height="135" fill="url(#ruling)"/>
+    <g id="sun"><circle cx="104" cy="165" r="46" fill="#ffcf4d"/><circle cx="104" cy="165" r="54" fill="none" stroke="#ffcf4d" stroke-opacity=".7" stroke-dasharray="1.5 5"/></g>
+    <path d="M-12 208 Q40 192 71 195 T142 183 T209 180 T270 171 T379 174 V224 H-12Z" fill="#779b86"/>
+    <path d="M-12 209 Q42 206 79 208 T151 201 T233 195 T300 192 T380 197 V224 H-12Z" fill="#304d4a"/>
+    <path d="M-12 219 Q65 208 117 217 T220 210 T307 210 T380 209 V224 H-12Z" fill="#132f33"/>
+  </g>
+  <g fill="#f5f3dc">
+    <text x="21" y="29" class="tag">SOUTH AUSTRALIA</text>
+    <text x="339" y="29" text-anchor="end" class="tag">NOV 2026</text>
+    <path d="M21 40H339" stroke="#f5f3dc" stroke-opacity=".5"/>
+    <text x="21" y="69" class="small">Wholesale electricity</text>
+  </g>
+  <g id="opening" visibility="hidden" fill="#193438">
+    <text x="21" y="289" class="headline" font-size="49">When power</text>
+    <text x="21" y="343" class="headline" font-size="49">goes below</text>
+    <text x="18" y="442" class="headline" font-size="117">zero.</text>
+    <path d="M22 467H337" stroke="#193438"/>
+    <text x="22" y="506" class="body">How often did electricity trade</text>
+    <text x="22" y="529" class="body">at a negative price? In November,</text>
+    <text x="22" y="552" class="body">it depended on the hour.</text>
+  </g>
+  <g id="window" visibility="hidden" fill="#193438">
+    <text id="windowLabel" x="22" y="265" class="tag"></text>
+    <text id="windowTime" x="20" y="333" class="headline" font-size="51"></text>
+    <text id="windowPercent" x="16" y="433" class="num" font-size="89"></text>
+    <text x="22" y="461" class="body">of five-minute prices were negative.</text>
+    <rect x="22" y="493" width="316" height="15" fill="#d8dcc8"/>
+    <rect id="windowBar" x="22" y="493" width="0" height="15" fill="#21685b"/>
+    <text id="windowCount" x="22" y="536" class="small"></text>
+    <text id="windowMedian" x="22" y="573" class="body" font-weight="700"></text>
+  </g>
+  <g id="comparison" fill="#193438">
+    <text x="22" y="257" class="tag">NEGATIVE WHOLESALE PRICES</text>
+    <text x="21" y="307" class="headline" font-size="43">Midday vs.</text>
+    <text x="21" y="351" class="headline" font-size="43">early evening</text>
+    <g id="rows">
+      <text x="22" y="390" class="body" font-weight="700">11 am – 2 pm</text>
+      <text x="338" y="390" text-anchor="end" class="body" font-weight="700">64.2%</text>
+      <rect x="22" y="402" width="316" height="12" fill="#d8dcc8"/><rect x="22" y="402" width="202.7667" height="12" fill="#21685b"/>
+      <text x="22" y="434" class="small">693 of 1,080 intervals below zero</text>
+      <text x="22" y="475" class="body" font-weight="700">5 pm – 8 pm</text>
+      <text x="338" y="475" text-anchor="end" class="body" font-weight="700">11.8%</text>
+      <rect x="22" y="487" width="316" height="12" fill="#d8dcc8"/><rect x="22" y="487" width="37.1593" height="12" fill="#9d5854"/>
+      <text x="22" y="519" class="small">127 of 1,080 intervals below zero</text>
+    </g>
+    <path d="M22 543H338" stroke="#abb7a4"/>
+    <text x="22" y="566" class="small">Median wholesale price per MWh</text>
+    <text x="22" y="589" class="body" font-weight="700">−A$7.01 midday · A$112.69 evening</text>
+  </g>
+  <rect x="0" y="605" width="360" height="35" fill="#193438"/>
+  <text x="21" y="627" fill="#f5f3dc" font-size="11">Source: AEMO · SA1 · NEM market time (UTC+10)</text>
+  <rect id="progress" x="0" y="637" width="360" height="3" fill="#ffcf4d"/>
+</svg>
+<div class="controls">
+  <div class="buttons"><button id="toggle" type="button" hidden>Pause</button><button id="restart" type="button" hidden>Replay</button></div>
+  <a href="https://www.nemweb.com.au/Reports/CURRENT/WebData/NEM/PRICEANDDEMAND/PRICE_AND_DEMAND_202611_SA1.CSV">Source CSV</a>
+</div>
+<a href="./" style="display:block;text-align:center;margin:5px auto 12px">← More projects by Tiancheng Zhang</a></main>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const windows = [
+    {name:'MIDDAY',hours:'11 am – 2 pm',negative:693,total:1080,median:'−A$7.01',color:'#21685b'},
+    {name:'EARLY EVENING',hours:'5 pm – 8 pm',negative:127,total:1080,median:'A$112.69',color:'#9d5854'}
+  ];
+  const duration = 10000;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let position = reducedMotion ? duration : 0;
+  let playing = !reducedMotion;
+  let previousTime;
+  let frame;
+  let currentScene = -1;
+  function render() {
+    const scene = position < 2000 ? 0 : position < 4700 ? 1 : position < 7200 ? 2 : 3;
+    if (scene !== currentScene) {
+      currentScene = scene;
+      el('opening').setAttribute('visibility', scene === 0 ? 'visible' : 'hidden');
+      el('window').setAttribute('visibility', [1,2].includes(scene) ? 'visible' : 'hidden');
+      el('comparison').setAttribute('visibility', scene === 3 ? 'visible' : 'hidden');
+      if (scene === 1 || scene === 2) {
+        const w = windows[scene - 1];
+        el('windowLabel').textContent = w.name;
+        el('windowTime').textContent = w.hours;
+        el('windowPercent').textContent = (100*w.negative/w.total).toFixed(1) + '%';
+        el('windowCount').textContent = w.negative + ' of ' + w.total.toLocaleString('en-US') + ' intervals below zero';
+        el('windowMedian').textContent = 'Median: ' + w.median + ' per MWh';
+        el('windowBar').setAttribute('width', 316*w.negative/w.total);
+        el('windowBar').setAttribute('fill', w.color);
+      }
+    }
+    const t = position/duration;
+    el('sun').setAttribute('transform', 'translate('+ (142*t) +' '+ (39*t - 38*Math.sin(Math.PI*t)) +')');
+    const relativeTime = position - [0,2000,4700,7200][scene];
+    const ease = Math.min(1, relativeTime/220);
+    const group = el(['opening','window','window','comparison'][scene]);
+    group.setAttribute('transform', 'translate(0 '+ (1-ease)*9 +')');
+    group.setAttribute('opacity', 0.35 + ease*0.65);
+    el('progress').setAttribute('width',360*t);
+    el('toggle').textContent = playing ? 'Pause' : position === duration ? 'Play again' : 'Resume';
+  }
+  function tick(time) {
+    if (previousTime !== undefined) position = Math.min(duration, position + time - previousTime);
+    previousTime = time;
+    playing = position < duration;
+    render();
+    if (playing) frame = requestAnimationFrame(tick);
+  }
+  function start(reset) {
+    cancelAnimationFrame(frame);
+    if (reset) position = 0;
+    previousTime = undefined;
+    playing = true;
+    render();
+    frame = requestAnimationFrame(tick);
+  }
+  el('toggle').hidden = el('restart').hidden = false;
+  el('toggle').onclick = () => {
+    if (!playing) return start(position === duration);
+    cancelAnimationFrame(frame);
+    playing = false;
+    render();
+  };
+  el('restart').onclick = () => start(true);
+  render();
+  if (playing) frame = requestAnimationFrame(tick);
+})();
+</script>
+</html>

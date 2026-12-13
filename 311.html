@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>How long does a mattress stay on San Francisco’s 311 clock?</title>
+<style>
+:root{--paper:#f7f4ec;--ink:#202e2a;--green:#126855;--rule:#c3c8bd;--dim:#485952;--pale:#ddded2}
+[hidden]{display:none!important}*{box-sizing:border-box}html{background:var(--paper);color:var(--ink)}body{margin:0;font:16px/1.5 "Source Sans 3",Arial,sans-serif}main{max-width:860px;margin:auto;padding:clamp(24px,6vw,72px) clamp(20px,5vw,50px) 42px}
+header{padding-top:12px;border-top:5px solid var(--ink)}.byline,.source{color:var(--dim);font-size:.9rem}.byline{margin:0 0 24px}.byline span{display:inline-block}
+h1,h2,p,figure,fieldset{margin:0}h1{max-width:700px;font:normal clamp(3.1rem,8vw,5.7rem)/.98 "Baskervville",Georgia,serif;letter-spacing:-.055em}h2{font:normal clamp(1.55rem,4vw,2rem)/1.2 "Baskervville",Georgia,serif;letter-spacing:-.025em}.intro{max-width:660px;margin:20px 0 31px;font-size:clamp(1.05rem,2.5vw,1.24rem);line-height:1.45}
+.explore{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:25px 0 24px}
+.controls{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}.controls legend{padding:0;margin:0 0 6px;color:var(--dim);font-size:.88rem}.controls fieldset{padding:0;border:0;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px}.choice{display:inline-flex;gap:4px}.choice label{display:block;position:relative;cursor:pointer}.choice input{position:absolute;opacity:0;width:1px;height:1px}.choice span{display:block;padding:7px 16px;border:1px solid #809288;border-radius:30px;color:var(--green);font-weight:700;font-size:.95rem;white-space:nowrap}.choice input:checked+span{background:var(--green);color:white;border-color:var(--green)}.choice input:focus-visible+span{outline:3px solid #b05a20;outline-offset:3px}
+.count{font:normal clamp(3.8rem,10vw,6.6rem)/1 "Baskervville",Georgia,serif;color:var(--green);letter-spacing:-.055em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;margin-top:20px}.sentence{margin:3px 0 15px;font-size:1.12rem}.rail{height:28px;background:repeating-linear-gradient(135deg,#dfe1d5 0 5px,#cbd0c3 5px 6px);border:1px solid #788b7e;overflow:hidden}.fill{height:100%;width:0;background:var(--green)}.scale{display:flex;justify-content:space-between;font-size:.76rem;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}.legend{display:flex;gap:8px 23px;flex-wrap:wrap;margin-top:14px;font-size:.93rem}.legend span{display:inline-flex;align-items:center;gap:7px}.key{width:12px;height:12px;background:var(--green);display:inline-block;flex:none}.key.open{background:repeating-linear-gradient(135deg,#dfe1d5 0 4px,#9daa9d 4px 5px);border:1px solid #788b7e}
+.readout{max-width:650px;margin-top:14px}.notes{margin:25px 0 6px}.notes p,details p{margin-top:9px;max-width:690px}details{margin:19px 0 20px;padding:13px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}summary{cursor:pointer;font-weight:700;color:var(--green)}caption{text-align:left;font-weight:700;padding:3px 0}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.92rem}th,td{padding:6px 3px;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}a{color:var(--green);text-underline-offset:2px}
+@media(max-width:450px){.byline{margin-bottom:19px}.controls fieldset{display:block}.controls legend{float:none;margin-bottom:8px}.count{margin-top:16px}}
+@media print{main{padding:0}.choice label:has(input:not(:checked)){display:none}.rail,.fill,.key{print-color-adjust:exact}}
+</style>
+</head>
+<body><main>
+<header><p class="byline"><span>San Francisco · July 2026</span> · <span>By Tiancheng Zhang</span></p>
+<h1>How long does a mattress stay on San Francisco’s 311 clock?</h1>
+<p class="intro">San Francisco logged 1,043 mattress cases in July 2026. The median time from opening to recorded closure was 96 minutes. Change the time window to see how many cases that middle number leaves out.</p></header>
+<section class="explore" aria-label="Explore case closures">
+<div class="controls"><fieldset><legend>Reported item</legend><div class="choice">
+<label><input type="radio" name="item" value="mattress" checked><span>Mattress</span></label>
+<label><input type="radio" name="item" value="furniture"><span>Furniture</span></label>
+</div></fieldset>
+<fieldset><legend>Within</legend><div class="choice">
+<label><input type="radio" name="period" value="hour" checked><span>1 hour</span></label>
+<label><input type="radio" name="period" value="day"><span>24 hours</span></label>
+<label><input type="radio" name="period" value="week"><span>7 days</span></label>
+</div></fieldset></div>
+<div id="chart" hidden aria-live="polite" aria-atomic="true">
+<p id="percent" class="count"></p><p id="sentence" class="sentence"></p>
+<figure aria-hidden="true"><div class="rail"><div class="fill" id="fill"></div></div><div class="scale"><span>0%</span><span>50%</span><span>100%</span></div></figure>
+<div class="legend"><span><i class="key"></i><b id="n-closed"></b> marked closed</span><span><i class="key open"></i><b id="n-remaining"></b> without a closure by then</span></div>
+<p id="context" class="readout"></p></div>
+<noscript><p>Of the 1,043 mattress cases, 391 were marked closed within one hour, 1,031 within 24 hours, and 1,040 within seven days. Of the 3,278 furniture cases, the counts were 1,216, 3,252 and 3,268.</p></noscript>
+</section>
+<section class="notes"><h2>What stops the clock?</h2><p>A closure timestamp records a change in the 311 case. It cannot tell us when someone removed an item from the sidewalk. Several requests can also describe the same item.</p></section>
+<details><summary>Source and calculations</summary>
+<p>We counted requests opened from July 1 through July 31, 2026, using the city’s local timestamps. We selected “Street and Sidewalk Cleaning,” subtype <code>garbage_and_debris</code>, with the detail <code>mattress</code> or <code>furniture</code>. Each case is counted once in its category.</p>
+<div id="table-area" hidden><table><caption id="caption"></caption><thead><tr><th scope="col">Window</th><th scope="col">Marked closed</th><th scope="col">Remaining</th><th scope="col">Total</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>We subtracted the opening time from the closure time. An interval equal to the threshold counts as within it. The denominator includes every case in the category, including cases still open at the threshold. At extraction, all 4,321 cases had a recorded closure at or after opening. The city can revise its records.</p></details>
+<p class="source">Source: <a href="https://data.sf.gov/City-Infrastructure/311-Cases/vw6y-z8j6">DataSF 311 Cases</a> · <a href="https://data.sf.gov/resource/vw6y-z8j6.json?%24select=service_details%2Crequested_datetime%2Cclosed_date&amp;%24where=requested_datetime+%3E%3D+%272026-07-01T00%3A00%3A00%27+AND+requested_datetime+%3C+%272026-08-01T00%3A00%3A00%27+AND+service_name%3D%27Street+and+Sidewalk+Cleaning%27+AND+service_subtype%3D%27garbage_and_debris%27+AND+service_details+IN+%28%27mattress%27%2C%27furniture%27%29&amp;%24limit=5000">Read the filtered API records</a>. Data retrieved December 5, 2026.</p>
+<p class="source"><a href="./">← More projects by Tiancheng Zhang</a></p></main>
+<script>
+const cases = {
+ mattress: {label:"Mattress",total:1043,hour:391,day:1031,week:1040},
+ furniture: {label:"Furniture",total:3278,hour:1216,day:3252,week:3268}
+};
+const windows = {hour:"1 hour",day:"24 hours",week:"7 days"};
+const id = name => document.getElementById(name);
+const format = n => n.toLocaleString("en-US");
+id("chart").hidden = false; id("table-area").hidden = false;
+function draw() {
+ const group = document.querySelector('input[name="item"]:checked').value;
+ const period = document.querySelector('input[name="period"]:checked').value;
+ const data = cases[group], closed = data[period], remaining = data.total - closed, pct = 100 * closed / data.total;
+ id("percent").textContent = pct.toFixed(1) + "%";
+ id("sentence").textContent = "of " + format(data.total) + " " + group + " requests were marked closed within " + windows[period] + ".";
+ id("fill").style.width = pct + "%";
+ id("n-closed").textContent = format(closed); id("n-remaining").textContent = format(remaining);
+ id("context").textContent = period === "hour"
+  ? format(data.day-data.hour) + " more had a closure recorded after the first hour but within 24 hours."
+  : period === "day"
+  ? format(data.week-data.day) + " more had a closure recorded after 24 hours but within seven days."
+  : format(remaining) + " cases had no recorded closure within seven days.";
+ id("caption").textContent = data.label + " cases opened in July 2026";
+ id("rows").replaceChildren();
+ for (const [key,label] of Object.entries(windows)) {
+  const row = id("rows").insertRow(), th = document.createElement("th");
+  th.scope = "row"; th.textContent = "Within " + label; row.append(th);
+  for (const n of [data[key],data.total-data[key],data.total]) row.insertCell().textContent = format(n);
+ }
+}
+document.querySelectorAll('input[type="radio"]').forEach(input => input.addEventListener("change",draw));
+draw();
+</script></body></html>
