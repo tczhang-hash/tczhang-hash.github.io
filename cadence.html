@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does this pan stutter? · Tiancheng Zhang</title>
+<meta name="description" content="A 26-second illustrated comparison of 24p frame sampling and native 30p. Step through the first ten frames.">
+<style>
+*{box-sizing:border-box}
+body{background:#faf6ef;color:#11283b;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:910px;width:92%;margin:auto;padding-bottom:40px}
+nav,.meta,.slot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+nav{padding:17px 0;font-size:14px}a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+nav a{font-weight:720;text-decoration:none}nav span,.meta,small{font-size:12px;letter-spacing:.025em;color:#435869}
+video{display:block;width:100%;background:#10263b;aspect-ratio:16/9;border-radius:6px}
+.meta{padding:11px 0 16px;border-bottom:1px solid #b3bcb9}
+h1{font:normal clamp(27px,4vw,44px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:24px 0 12px}
+h1 em{color:#aa3318}p{max-width:72ch;margin:10px 0 16px}
+.slot{font-weight:650;font-size:12px;margin:20px 0 10px}
+ol{padding:0;display:grid;gap:clamp(3px,.8vw,9px);grid-template-columns:repeat(10,minmax(0,1fr));list-style:none;margin:0}
+button{color:inherit;cursor:pointer}
+li button{display:block;width:100%;background:#ece6d9;border-radius:5px;border:2px solid transparent;padding:10px 0;font:600 clamp(16px,3vw,25px) ui-monospace,monospace;text-align:center}
+li.hold button{background:#ffb652}
+li button[aria-pressed=true]{border-color:#11283b;box-shadow:inset 0 0 0 2px #fffcf4}
+li button:focus-visible,button:focus-visible{outline:3px solid #29797d;outline-offset:3px}
+output{display:block;font-weight:600;margin-top:12px;font-size:15px;min-height:2lh}
+small{display:block;max-width:88ch}
+.refs{margin-top:15px;display:flex;gap:16px;flex-wrap:wrap}
+.refs button{font:inherit;padding:0 0 2px;border:0;border-bottom:1px solid;background:none;font-size:14px}
+@media(max-width:480px){nav span,.meta{font-size:11px}nav{font-size:12px}.slot{font-size:11px}.meta{padding-bottom:11px}p{font-size:15px}}
+</style>
+<main>
+<nav><a href="./">Tiancheng Zhang</a><span>Motion study &nbsp; / &nbsp; 01</span></nav>
+<video id="film" controls playsinline preload="auto" poster="cadence-poster.jpg" aria-label="Why does this pan stutter? Silent animated demonstration" aria-describedby="story" src="Tiancheng-Zhang-Frame-Cadence.mp4"></video>
+<div class="meta"><span>26 seconds &nbsp; · &nbsp; Silent &nbsp; · &nbsp; 720p</span><a href="Tiancheng-Zhang-Frame-Cadence.mp4" download>Download MP4 (2.3 MB)</a></div>
+<h1>Why does this pan <em>stutter?</em></h1>
+<p id="story">Watch the red cabins. Both rows travel at 240 pixels per second. The lower row moves eight pixels every frame. The upper row moves ten pixels at a time, then holds for a frame. Over five frames, both cover the same forty pixels.</p>
+<div class="slot"><span>Inspect an output frame</span><span>Orange marks a repeat</span></div>
+<ol aria-label="First ten output frames in playback order"></ol>
+<output aria-live="polite">Select any tile to pause at that point in the slow-motion replay.</output>
+<small>The example samples the latest available source frame at each output time, starting at zero. At exactly 24 and 30 frames per second this produces six repeats a second. Other conversion methods can produce different motion.</small>
+<div class="refs"><button type="button" data-time="3">Play comparison</button><button type="button" data-time="9">Play slow motion</button></div>
+</main>
+<script>
+const film=document.querySelector('video'),result=document.querySelector('output'),track=document.querySelector('ol');
+let localCopy, request=0;
+async function go(t,play){
+  const current=++request;
+  film.pause();
+  try{
+    if(film.readyState===0)await ready();
+    if(!film.seekable.length||film.seekable.end(0)<t){
+      if(!localCopy)localCopy=(async()=>{
+        const response=await fetch(film.src);
+        if(!response.ok)throw Error();
+        const url=URL.createObjectURL(await response.blob());
+        const loaded=ready();
+        film.src=url;
+        await loaded;
+      })();
+      await localCopy;
+    }
+    if(current!==request)return;
+    film.currentTime=t;
+    if(play)await film.play();
+  }catch{if(current===request)result.value="Use the video controls above or download the MP4 to view the comparison.";}
+}
+function ready(){return new Promise((resolve,reject)=>{
+  function clean(){film.removeEventListener('loadedmetadata',loaded);film.removeEventListener('error',failed);}
+  function loaded(){clean();resolve();}
+  function failed(){clean();reject(Error());}
+  film.addEventListener('loadedmetadata',loaded);film.addEventListener('error',failed);
+});}
+for(let i=0;i<10;i++){
+  const f=Math.floor(i*4/5),same=i>0&&f===Math.floor((i-1)*4/5);
+  const li=document.createElement('li'),b=document.createElement('button');
+  if(same)li.className='hold';
+  b.textContent=f;b.setAttribute('aria-label','Output '+(i+1)+', source '+f+(same?', repeat':''));
+  b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{
+    track.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+    result.value='Output '+(i+1)+(same?' repeats source frame '+f+'. The cabin holds still.':i===0?' uses source frame 0. The pan begins.':' uses source frame '+f+'. The cabin moves ten pixels.');
+    go(9+(i+.5)*.6,false);
+  };
+  li.append(b);track.append(li);
+}
+document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{
+  track.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed','false'));
+  result.value='Select any tile to pause at that point in the slow-motion replay.';
+  go(Number(b.dataset.time),true);
+});
+</script>
+</html>
