@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How would you like your 96 fps to stutter? | Tiancheng Zhang</title>
+<meta name="description" content="Move a three-second window across two simulated racing laps to see what even a 1% low can miss.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#121b23;--blue:#144bad;--mint:#79f4c5;--gold:#ffbd70}
+body{margin:0;background:#f7f6f0;color:var(--ink);font:1.18rem/1.57 Georgia,serif}
+article{width:min(94%,51rem);margin:auto;padding:2rem 0 3rem}
+header,.copy{width:min(94%,42rem);margin:auto}
+h1,h2,figure,.tag,.by{font-family:system-ui,sans-serif}
+.tag{font-size:.8rem;letter-spacing:.12em;font-weight:800;text-transform:uppercase;display:flex;align-items:center;gap:.65rem;color:var(--blue)}
+.tag:before{content:"";width:2.25rem;height:1rem;background:repeating-linear-gradient(-65deg,currentColor 0 5px,transparent 5px 8px)}
+h1{font-size:clamp(2.25rem,6.9vw,4.1rem);line-height:1.02;letter-spacing:-.055em;margin:.7rem 0 1rem;text-wrap:balance}
+h2{font-size:1.55rem;letter-spacing:-.035em;line-height:1.2;margin:1.6em 0 .5em}
+.by{font-size:.93rem;font-weight:600}
+a{color:var(--blue);text-underline-offset:.2em}
+p{margin:1em 0}
+.lead{font-size:1.14em;line-height:1.42}
+figure{margin:1.7rem 0;background:var(--ink);color:#fff;border-radius:.65rem;padding:clamp(.9rem,3.9vw,2rem);font-size:1rem;line-height:1.45;font-variant-numeric:tabular-nums}
+figure h2{margin:0;font-size:1.38rem}
+figcaption p,.hint,.axis{font-size:.9rem;color:#d4dce8}
+figcaption p{margin:.5rem 0 1rem}
+.overview{display:grid;grid-template-columns:1.4rem 1fr;align-items:center}
+svg{width:100%;display:block;overflow:hidden}
+.overview svg{height:5rem;grid-row:span 2}
+.axis,.row,.controls{display:flex;justify-content:space-between;align-items:center;gap:.35rem;flex-wrap:wrap}
+.axis{margin:.15rem 0 1.1rem 1.4rem;font-size:.8rem}
+.a{color:var(--mint)}
+.b{color:var(--gold)}
+.row{font-weight:650;font-size:.96rem}
+#focus{padding-top:1rem;border-top:1px solid #4a5765}
+#period{font-weight:750;letter-spacing:-.015em;font-size:1.16rem}
+#focus svg{background:#405062;height:1.1rem;margin:.42rem 0 1rem}
+#focus .row{margin-top:.85rem}
+.hint{margin:.4rem 0 0}
+input{width:100%;height:2.75rem;accent-color:var(--mint);margin:.3rem 0;cursor:pointer}
+button{background:transparent;color:#fff;font:600 .9rem system-ui,sans-serif;border:1px solid #91a5b5;border-radius:.35rem;min-height:2.75rem;padding:.45rem .7rem;cursor:pointer;flex:auto}
+button:hover,button:focus-visible{background:#304151}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+figure :focus-visible{outline-color:var(--gold)}
+@media(max-width:28rem){article{padding-top:1.25rem}body{font-size:1.08rem}.row{font-size:.9rem}.controls{gap:.5rem}}
+@media print{body{background:white;font-size:11pt}article{padding:0}h1{font-size:28pt}figure{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}#tools{display:none}}
+</style>
+</head>
+<body>
+<main>
+<article>
+<header>
+<div class="tag">PC performance / Frame pacing</div>
+<h1>How would you like your 96 fps to stutter?</h1>
+<div class="by">By <a rel="author" href="https://tczhang-hash.github.io/">Tiancheng Zhang</a></div>
+<p class="lead">I’ll take three seconds at 20 fps if I can spend them admiring the pit wall on the main straight. Move those three seconds to the braking zone at the end of it and I’d like to change my answer.</p>
+<p>I built two imaginary laps to see how much trouble I could hide behind a respectable <strong>96.15 fps average</strong>. Both even have the same <strong>1% low of 20 fps</strong>. The trick was to shuffle the frames.</p>
+</header>
+<figure aria-labelledby="title">
+<figcaption>
+<h2 id="title">Two laps on the same clock</h2>
+<p>These are synthetic frame times. Each tick in A marks one 50 ms frame. The bar in B covers 60 in a row, from 29.7 to 32.7 seconds. The white box picks out three seconds of both laps.</p>
+</figcaption>
+<div class="overview" aria-hidden="true">
+<strong class="a">A</strong>
+<svg viewBox="0 0 62400 80" preserveAspectRatio="none">
+<rect y="7" width="62400" height="26" fill="#324252"/>
+<rect y="47" width="62400" height="26" fill="#324252"/>
+<path id="ticks" stroke="#79f4c5" stroke-width="1.8" vector-effect="non-scaling-stroke" d="M1015 7V33M2055 7V33M3095 7V33M4135 7V33M5175 7V33M6215 7V33M7255 7V33M8295 7V33M9335 7V33M10375 7V33M11415 7V33M12455 7V33M13495 7V33M14535 7V33M15575 7V33M16615 7V33M17655 7V33M18695 7V33M19735 7V33M20775 7V33M21815 7V33M22855 7V33M23895 7V33M24935 7V33M25975 7V33M27015 7V33M28055 7V33M29095 7V33M30135 7V33M31175 7V33M32215 7V33M33255 7V33M34295 7V33M35335 7V33M36375 7V33M37415 7V33M38455 7V33M39495 7V33M40535 7V33M41575 7V33M42615 7V33M43655 7V33M44695 7V33M45735 7V33M46775 7V33M47815 7V33M48855 7V33M49895 7V33M50935 7V33M51975 7V33M53015 7V33M54055 7V33M55095 7V33M56135 7V33M57175 7V33M58215 7V33M59255 7V33M60295 7V33M61335 7V33M62375 7V33"/>
+<rect x="29700" y="47" width="3000" height="26" fill="#ffbd70"/>
+<rect id="box" x="29700" y="1.5" width="3000" height="77" fill="#fff" fill-opacity=".09" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</svg>
+<strong class="b">B</strong>
+</div>
+<div class="axis" aria-hidden="true"><span>0 s</span><span>31.2 s</span><span>62.4 s</span></div>
+<div id="focus" role="status" aria-atomic="true">
+<div id="period">29.7–32.7 seconds</div>
+<div class="row"><strong class="a">A · Every 100th frame</strong><span id="countA">288 frames · 96 fps</span></div>
+<svg viewBox="0 0 3000 20" preserveAspectRatio="none" aria-hidden="true">
+<path id="stripA" stroke="#79f4c5" stroke-width="20" d="M410 10h50M1450 10h50M2490 10h50"/>
+</svg>
+<div class="row"><strong class="b">B · One slowdown</strong><span id="countB">60 frames · 20 fps</span></div>
+<svg viewBox="0 0 3000 20" preserveAspectRatio="none" aria-hidden="true">
+<path id="stripB" stroke="#ffbd70" stroke-width="20" d="M0 10h3000"/>
+</svg>
+</div>
+<p class="hint">The enlarged strips show time spent on 50 ms frames in color and 10 ms frames in gray. Counts include frames completed during the window.</p>
+<div id="tools" hidden>
+<label for="start" class="hint" style="display:block;margin-top:1rem">Window start · Drag or use the arrow keys.</label>
+<input id="start" type="range" min="0" max="594" step="1" value="297">
+<div class="controls">
+<button type="button" data-start="0">Lap start</button>
+<button type="button" data-start="297">Slowdown in B</button>
+<button type="button" data-start="594">Finish</button>
+</div>
+</div>
+</figure>
+<section class="copy">
+<h2>One hitch per second or a bad corner?</h2>
+<p>On lap A, you get 99 frames at 10 milliseconds apiece, then a 50 ms wait for the next one. That hiccup comes back every 1.04 seconds. Watch the fence posts zip past on a long bend and you might find yourself counting along.</p>
+<p>Lap B gives you nearly half a minute at a steady 100 fps. Then you hit the middle three seconds. You still get 60 frames in that stretch, one new picture every 50 ms. Lap A gives you 288. Imagine trying to spot the instant your front wheel kisses the kerb.</p>
+<p>Each lap packs 5,940 short frames and 60 long ones into 62.4 seconds. Divide 6,000 by 62.4 and you get the average. For the 1% low here, I take the mean duration of the slowest 60 frames and divide 1,000 by that number in milliseconds. That’s 1,000 ÷ 50, or 20 fps. Sorting the frames by duration throws away the one clue I want most. <em>Where was I on the track?</em></p>
+<h2>Bring the lap replay</h2>
+<p>Next time a game hitches, save a frame-time graph and note where you were when you felt it. Drive the same route again, then try it at a different pace. Does the spike follow the clock or the corner?</p>
+<p>If it follows the corner, start your next settings test just before the bend. Change one setting, repeat the approach and compare those few seconds. I’d happily give up a couple of frames per second on the straight to get my braking point back.</p>
+</section>
+</article>
+</main>
+<script>
+(() => {
+  "use strict";
+  const get = id => document.getElementById(id);
+  const slider = get("start");
+  function trace(slow) {
+    let time = 0;
+    return Array.from({length:6000}, (_, i) => {
+      const ms = slow(i + 1) ? 50 : 10;
+      time += ms;
+      return {ms, end:time};
+    });
+  }
+  const laps = {
+    A:trace(n => n % 100 === 0),
+    B:trace(n => n > 2970 && n <= 3030)
+  };
+  function draw() {
+    const left = Number(slider.value) * 100;
+    const right = left + 3000;
+    const range = (left / 1000).toFixed(1) + "–" + (right / 1000).toFixed(1) + " seconds";
+    get("period").textContent = range;
+    slider.setAttribute("aria-valuetext", range);
+    get("box").setAttribute("x", left);
+    for (const [id, frames] of Object.entries(laps)) {
+      let count = 0;
+      const bands = [];
+      for (const {ms, end} of frames) {
+        if (end <= left) continue;
+        if (end - ms >= right) break;
+        if (end <= right) count++;
+        if (ms === 50) {
+          const x = Math.max(end - ms, left);
+          const last = bands[bands.length - 1];
+          if (last && last.to === x) last.to = Math.min(end, right);
+          else bands.push({from:x, to:Math.min(end, right)});
+        }
+      }
+      const path = bands.map(({from, to}) => "M" + (from - left) + " 10h" + (to - from)).join("");
+      get("strip" + id).setAttribute("d", path || "M0 10");
+      get("count" + id).textContent = count + " frames · " + Number((count / 3).toFixed(1)) + " fps";
+    }
+  }
+  slider.addEventListener("input", draw);
+  for (const btn of document.querySelectorAll("[data-start]")) {
+    btn.addEventListener("click", () => { slider.value = btn.dataset.start; draw(); });
+  }
+  draw();
+  get("tools").hidden = false;
+})();
+</script>
+</body>
+</html>
